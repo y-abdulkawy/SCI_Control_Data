@@ -523,16 +523,17 @@
     document.getElementById("uploadsList").innerHTML = "";
     showMsg("");
   }
-  function updateUploadClock() {
-  const el = document.getElementById("uploadClock");
+
+function updateLiveClock() {
+  const el = document.getElementById("liveClock");
   if (!el) return;
   const now = new Date();
   const dateStr = now.toLocaleDateString("en-CA"); // YYYY-MM-DD
   const timeStr = now.toLocaleTimeString("en-GB"); // HH:MM:SS
   el.innerText = `📅 ${dateStr}  |  🕒 ${timeStr}`;
 }
-setInterval(updateUploadClock, 1000);
-updateUploadClock();
+setInterval(updateLiveClock, 1000);
+updateLiveClock();
 </script>
 </body>
 </html>

@@ -5,32 +5,79 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faculty of Science - Control File Upload Portal</title>
   <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px; }
-    .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 480px; }
-    h2 { text-align: center; color: #1a4b8c; margin-top: 0; margin-bottom: 5px; }
-    .subtitle { text-align: center; color: #666; font-size: 13px; margin-bottom: 20px; }
-    label { display: block; margin-top: 12px; font-weight: bold; font-size: 14px; color: #333; }
-    input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
-    select, input[type="email"], input[type="password"], .ltr { direction: ltr; text-align: left; }
-    button { width: 100%; padding: 12px; margin-top: 15px; background: #1a4b8c; color: white; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; font-weight: bold; }
+    :root { --base-font: 17px; }
+    html { font-size: var(--base-font); }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 15px;
+    }
+    .card {
+      background: white;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 540px;
+    }
+    .font-controls {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .font-controls span { font-size: 0.8rem; color: #555; margin-left: 4px; }
+    .font-btn {
+      width: auto; margin: 0; padding: 4px 10px; font-size: 0.85rem;
+      background: #e8f0fe; color: #1a4b8c; border: 1px solid #c5d9f6;
+      border-radius: 5px; cursor: pointer; font-weight: bold;
+    }
+    .font-btn:hover { background: #d2e3fc; }
+    h2 { text-align: center; color: #1a4b8c; margin-top: 0; margin-bottom: 6px; font-size: 1.5rem; }
+    .subtitle { text-align: center; color: #666; font-size: 0.9rem; margin-bottom: 20px; }
+    label { display: block; margin-top: 14px; font-weight: bold; font-size: 0.95rem; color: #333; }
+    input, select {
+      width: 100%; padding: 12px; margin-top: 6px; border: 1px solid #ccc;
+      border-radius: 6px; box-sizing: border-box; font-size: 0.95rem;
+    }
+    select, input[type="email"], .ltr { direction: ltr; text-align: left; }
+    button {
+      width: 100%; padding: 13px; margin-top: 16px; background: #1a4b8c;
+      color: white; border: none; border-radius: 6px; font-size: 1rem;
+      cursor: pointer; font-weight: bold;
+    }
     button:hover { background: #123666; }
     button:disabled { background: #999; cursor: not-allowed; }
-    .otp-btn { background: #0f766e; margin-top: 8px; padding: 9px; font-size: 14px; }
+    .otp-btn { background: #0f766e; margin-top: 8px; padding: 10px; font-size: 0.9rem; }
     .otp-btn:hover { background: #0d5c56; }
-    .tabs { display: flex; margin-bottom: 15px; border-bottom: 2px solid #e0e0e0; }
-    .tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; font-weight: bold; color: #666; }
+    .tabs { display: flex; margin-bottom: 16px; border-bottom: 2px solid #e0e0e0; }
+    .tab { flex: 1; text-align: center; padding: 11px; cursor: pointer; font-weight: bold; color: #666; font-size: 1rem; }
     .tab.active { color: #1a4b8c; border-bottom: 3px solid #1a4b8c; }
-    #msg { margin-top: 15px; text-align: center; font-weight: bold; font-size: 14px; white-space: pre-line; }
+    #msg { margin-top: 16px; text-align: center; font-weight: bold; font-size: 0.95rem; white-space: pre-line; }
     .hidden { display: none; }
-    .welcome { background: #e8f0fe; padding: 10px; border-radius: 6px; color: #1a4b8c; text-align: center; margin-bottom: 15px; font-weight: bold; }
-    .head-info { background: #f8f9fa; border-right: 3px solid #1a4b8c; padding: 8px 10px; margin-top: 10px; font-size: 12px; color: #444; direction: ltr; text-align: left; }
-    .logout-btn { background: #d93025; margin-top: 10px; font-size: 14px; padding: 8px; }
+    .welcome { background: #e8f0fe; padding: 12px; border-radius: 6px; color: #1a4b8c; text-align: center; margin-bottom: 15px; font-weight: bold; font-size: 1rem; }
+    .head-info { background: #f8f9fa; border-right: 4px solid #1a4b8c; padding: 10px 12px; margin-top: 10px; font-size: 0.85rem; color: #444; direction: ltr; text-align: left; }
+    .logout-btn { background: #d93025; margin-top: 10px; font-size: 0.9rem; padding: 10px; }
     .logout-btn:hover { background: #b22219; }
   </style>
 </head>
 <body>
 
 <div class="card">
+  <!-- شريط التحكم في حجم الخط -->
+  <div class="font-controls">
+    <span>حجم الخط:</span>
+    <button type="button" class="font-btn" onclick="changeFontSize(2)" title="تكبير الخط">A+</button>
+    <button type="button" class="font-btn" onclick="resetFontSize()" title="الحجم الافتراضي">A</button>
+    <button type="button" class="font-btn" onclick="changeFontSize(-2)" title="تصغير الخط">A-</button>
+  </div>
+
   <h2>بوابة كنترول كلية العلوم</h2>
   <div class="subtitle">Faculty of Science - Fayoum University</div>
 
@@ -43,38 +90,31 @@
 
     <!-- فورم تسجيل الدخول -->
     <div id="loginForm">
-      <label>الإيميل الجامعي (Username)</label>
-      <input type="email" id="loginEmail" placeholder="example@fayoum.edu.eg">
-      <button type="button" class="otp-btn" id="loginOtpBtn" onclick="sendOtp('loginEmail', 'loginOtpBtn')">إرسال كود التحقق (OTP) للإيميل</button>
+      <label>الإيميل الجامعي أو الرقم القومي أو اسم المستخدم (قبل @)</label>
+      <input type="text" id="loginIdentifier" class="ltr" placeholder="yma00 أو الإيميل أو الرقم القومي">
+      <button type="button" class="otp-btn" id="loginOtpBtn" onclick="sendOtp()">إرسال كود الدخول (OTP) للإيميل</button>
 
-      <label>كود التحقق المرسل للإيميل (6 أرقام)</label>
+      <label>كود الدخول المرسل للإيميل (6 أرقام)</label>
       <input type="text" id="loginOtp" class="ltr" placeholder="123456" maxlength="6">
 
-      <label>الرقم القومي (Password)</label>
-      <input type="password" id="loginNationalId" placeholder="14 رقم" maxlength="14">
-
-      <button id="loginBtn" onclick="handleLogin()">تحقق ودخول</button>
+      <button id="loginBtn" onclick="handleLogin()">دخول</button>
     </div>
 
-    <!-- فورم إنشاء حساب جديد -->
+    <!-- فورم إنشاء حساب جديد (بدون OTP) -->
     <div id="registerForm" class="hidden">
       <label>الاسم الرباعي بالعربي</label>
       <input type="text" id="regName" placeholder="مثال: أحمد محمد علي حسن">
 
-      <label>الرقم القومي (14 رقم - سيُستخدم ككلمة مرور)</label>
+      <label>الرقم القومي (14 رقم)</label>
       <input type="text" id="regNationalId" class="ltr" placeholder="2800101..." maxlength="14">
 
       <label>رقم الهاتف</label>
       <input type="text" id="regPhone" class="ltr" placeholder="010...">
 
-      <label>الإيميل الجامعي (سيُستخدم كاسم مستخدم)</label>
+      <label>الإيميل الجامعي</label>
       <input type="email" id="regEmail" placeholder="example@fayoum.edu.eg">
-      <button type="button" class="otp-btn" id="regOtpBtn" onclick="sendOtp('regEmail', 'regOtpBtn')">إرسال كود التحقق (OTP) للإيميل</button>
 
-      <label>كود التحقق المرسل للإيميل (6 أرقام)</label>
-      <input type="text" id="regOtp" class="ltr" placeholder="123456" maxlength="6">
-
-      <button id="regBtn" onclick="handleRegister()">توثيق وإنشاء الحساب</button>
+      <button id="regBtn" onclick="handleRegister()">إنشاء الحساب</button>
     </div>
   </div>
 
@@ -132,6 +172,22 @@
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyx9wHNbJIj8zY71BsHBMwpZzGV6A-W27_W9hWMP22u0xnDgPWVbUbVWlWkTpD5DAuk0Q/exec";
   let currentDoctor = {};
+
+  const DEFAULT_FONT = 17;
+  let currentFontSize = parseInt(localStorage.getItem("portalFontSize")) || DEFAULT_FONT;
+  document.documentElement.style.setProperty("--base-font", currentFontSize + "px");
+
+  function changeFontSize(delta) {
+    currentFontSize = Math.min(26, Math.max(13, currentFontSize + delta));
+    document.documentElement.style.setProperty("--base-font", currentFontSize + "px");
+    localStorage.setItem("portalFontSize", currentFontSize);
+  }
+
+  function resetFontSize() {
+    currentFontSize = DEFAULT_FONT;
+    document.documentElement.style.setProperty("--base-font", currentFontSize + "px");
+    localStorage.setItem("portalFontSize", currentFontSize);
+  }
 
   const programsByLevel = {
     "Level 1": ["Biological Sciences", "Natural Sciences", "Geological Sciences"],
@@ -194,55 +250,30 @@
     el.innerText = text;
   }
 
-  async function sendOtp(emailInputId, btnId) {
-    const email = document.getElementById(emailInputId).value.trim();
-    const btn = document.getElementById(btnId);
-
-    if (!email || !email.toLowerCase().endsWith("@fayoum.edu.eg")) {
-      return showMsg("برجاء إدخال إيميل جامعي صحيح (@fayoum.edu.eg) أولاً", true);
-    }
-
-    btn.disabled = true;
-    showMsg("جاري إرسال كود التحقق...");
-
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "send_otp", email })
-      });
-      const result = await res.json();
-      showMsg(result.message, result.status !== "success");
-    } catch (e) {
-      showMsg("حدث خطأ أثناء إرسال الكود", true);
-    }
-    setTimeout(() => { btn.disabled = false; }, 15000);
-  }
-
   async function handleRegister() {
     const fullName = document.getElementById("regName").value.trim();
     const nationalId = document.getElementById("regNationalId").value.trim();
     const phone = document.getElementById("regPhone").value.trim();
     const email = document.getElementById("regEmail").value.trim();
-    const otp = document.getElementById("regOtp").value.trim();
     const btn = document.getElementById("regBtn");
 
-    if (!fullName || !nationalId || !phone || !email || !otp) {
-      return showMsg("برجاء استكمال جميع البيانات وكود التحقق", true);
+    if (!fullName || !nationalId || !phone || !email) {
+      return showMsg("برجاء استكمال جميع البيانات", true);
     }
 
     btn.disabled = true;
-    showMsg("جاري التحقق وإنشاء الحساب...");
+    showMsg("جاري إنشاء الحساب...");
 
     try {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "register", fullName, nationalId, phone, email, otp })
+        body: JSON.stringify({ action: "register", fullName, nationalId, phone, email })
       });
       const result = await res.json();
 
       if (result.status === "success") {
         showMsg(result.message, false);
-        document.getElementById("loginEmail").value = email;
+        document.getElementById("loginIdentifier").value = email.split("@")[0];
         setTimeout(() => switchTab("login"), 1500);
       } else {
         showMsg(result.message, true);
@@ -253,14 +284,37 @@
     btn.disabled = false;
   }
 
+  async function sendOtp() {
+    const identifier = document.getElementById("loginIdentifier").value.trim();
+    const btn = document.getElementById("loginOtpBtn");
+
+    if (!identifier) {
+      return showMsg("برجاء إدخال الإيميل الجامعي أو الرقم القومي أو اسم المستخدم أولاً", true);
+    }
+
+    btn.disabled = true;
+    showMsg("جاري إرسال كود الدخول...");
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "send_otp", identifier })
+      });
+      const result = await res.json();
+      showMsg(result.message, result.status !== "success");
+    } catch (e) {
+      showMsg("حدث خطأ أثناء إرسال الكود", true);
+    }
+    setTimeout(() => { btn.disabled = false; }, 15000);
+  }
+
   async function handleLogin() {
-    const email = document.getElementById("loginEmail").value.trim();
+    const identifier = document.getElementById("loginIdentifier").value.trim();
     const otp = document.getElementById("loginOtp").value.trim();
-    const nationalId = document.getElementById("loginNationalId").value.trim();
     const btn = document.getElementById("loginBtn");
 
-    if (!email || !otp || !nationalId) {
-      return showMsg("برجاء إدخال الإيميل الجامعي وكود التحقق والرقم القومي", true);
+    if (!identifier || !otp) {
+      return showMsg("برجاء إدخال بيانات الحساب وكود الدخول (OTP)", true);
     }
 
     btn.disabled = true;
@@ -269,7 +323,7 @@
     try {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "login", email, nationalId, otp })
+        body: JSON.stringify({ action: "login", identifier, otp })
       });
       const result = await res.json();
 
@@ -352,7 +406,6 @@
     currentDoctor = {};
     document.getElementById("uploadSection").classList.add("hidden");
     document.getElementById("authSection").classList.remove("hidden");
-    document.getElementById("loginNationalId").value = "";
     document.getElementById("loginOtp").value = "";
     showMsg("");
   }

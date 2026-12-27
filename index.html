@@ -139,6 +139,7 @@
   <!-- شاشة رفع الملفات -->
   <div id="uploadSection" class="hidden">
     <div class="welcome" id="welcomeText"></div>
+    <div id="uploadClock" style="text-align:center; font-size:0.9rem; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; border-radius:6px; padding:6px; margin-bottom:14px; font-weight:bold;" dir="ltr"></div>
 
     <label>العام الدراسي (Academic Year)</label>
     <select id="academicYear">
@@ -522,6 +523,16 @@
     document.getElementById("uploadsList").innerHTML = "";
     showMsg("");
   }
+  function updateUploadClock() {
+  const el = document.getElementById("uploadClock");
+  if (!el) return;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("en-CA"); // YYYY-MM-DD
+  const timeStr = now.toLocaleTimeString("en-GB"); // HH:MM:SS
+  el.innerText = `📅 ${dateStr}  |  🕒 ${timeStr}`;
+}
+setInterval(updateUploadClock, 1000);
+updateUploadClock();
 </script>
 </body>
 </html>

@@ -47,6 +47,11 @@
       border-radius: 6px; box-sizing: border-box; font-size: 0.95rem;
     }
     select, input[type="email"], .ltr { direction: ltr; text-align: left; }
+    .email-hint {
+      font-size: 0.82rem; color: #0f766e; margin-top: 4px;
+      direction: ltr; text-align: left; cursor: pointer; font-weight: bold;
+    }
+    .email-hint:hover { text-decoration: underline; }
     button {
       width: 100%; padding: 13px; margin-top: 16px; background: #1a4b8c;
       color: white; border: none; border-radius: 6px; font-size: 1rem;
@@ -65,36 +70,14 @@
     .head-info { background: #f8f9fa; border-right: 4px solid #1a4b8c; padding: 10px 12px; margin-top: 10px; font-size: 0.85rem; color: #444; direction: ltr; text-align: left; }
     .logout-btn { background: #d93025; margin-top: 10px; font-size: 0.9rem; padding: 10px; }
     .logout-btn:hover { background: #b22219; }
-
-    /* تنسيق جدول الملفات المرفوعة سابقاً */
-    .history-box {
-      margin-top: 26px;
-      border-top: 2px solid #e0e0e0;
-      padding-top: 16px;
-    }
-    .history-box h3 {
-      margin: 0 0 12px 0;
-      color: #1a4b8c;
-      font-size: 1.1rem;
-    }
+    .history-box { margin-top: 26px; border-top: 2px solid #e0e0e0; padding-top: 16px; }
+    .history-box h3 { margin: 0 0 12px 0; color: #1a4b8c; font-size: 1.1rem; }
     .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-    }
-    th, td {
-      border: 1px solid #ddd;
-      padding: 8px;
-      text-align: center;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
     th { background: #1a4b8c; color: white; }
     tr:nth-child(even) { background: #f9f9f9; }
-    .view-link {
-      color: #0f766e;
-      font-weight: bold;
-      text-decoration: none;
-    }
+    .view-link { color: #0f766e; font-weight: bold; text-decoration: none; }
     .view-link:hover { text-decoration: underline; }
     .empty-history { color: #666; font-size: 0.9rem; text-align: center; padding: 10px; }
   </style>
@@ -123,7 +106,10 @@
     <!-- فورم تسجيل الدخول -->
     <div id="loginForm">
       <label>الإيميل الجامعي أو الرقم القومي أو اسم المستخدم (قبل @)</label>
-      <input type="text" id="loginIdentifier" class="ltr" placeholder="yma00 أو الإيميل أو الرقم القومي">
+      <input type="text" id="loginIdentifier" class="ltr" list="savedUsers" placeholder="yma00 أو الإيميل أو الرقم القومي" oninput="suggestFayoumEmail()">
+      <datalist id="savedUsers"></datalist>
+      <div id="emailHint" class="email-hint" onclick="applyEmailHint()"></div>
+
       <button type="button" class="otp-btn" id="loginOtpBtn" onclick="sendOtp()">إرسال كود الدخول (OTP) للإيميل</button>
 
       <label>كود الدخول المرسل للإيميل (6 أرقام)</label>
@@ -134,7 +120,7 @@
 
     <!-- فورم إنشاء حساب جديد -->
     <div id="registerForm" class="hidden">
-      <label>الاسم الرباعي بالغة العربية</label>
+      <label>الاسم الرباعي بالعربي</label>
       <input type="text" id="regName" placeholder="مثال: أحمد محمد علي حسن">
 
       <label>الرقم القومي (14 رقم)</label>
@@ -227,11 +213,57 @@
     localStorage.setItem("portalFontSize", currentFontSize);
   }
 
+  // تحميل آخر معرف دخل بيه الدكتور على هذا الجهاز فقط
+  window.addEventListener("DOMContentLoaded", () => {
+    const saved = localStorage.getItem("lastLoginId");
+    if (saved) {
+      document.getElementById("savedUsers").innerHTML = `<option value="${saved}">`;
+    }
+  });
+
+  // اقتراح تكملة @fayoum.edu.eg عند الكتابة بحروف إنجليزية
+  function suggestFayoumEmail() {
+    const val = document.getElementById("loginIdentifier").value.trim();
+    const hint = document.getElementById("emailHint");
+
+    if (/^[a-zA-Z]/.test(val) && !val.includes("@")) {
+      hint.innerText = `هل تقصد: ${val}@fayoum.edu.eg ؟ (اضغط للإكمال)`;
+    } else {
+      hint.innerText = "";
+    }
+  }
+
+  function applyEmailHint() {
+    const input = document.getElementById("loginIdentifier");
+    const val = input.value.trim();
+    if (/^[a-zA-Z]/.test(val) && !val.includes("@")) {
+      input.value = val + "@fayoum.edu.eg";
+      document.getElementById("emailHint").innerText = "";
+    }
+  }
+
+  // التحقق الذكي: لو بدأ برقم يشترط 14 رقماً، ولو بدأ بحروف إنجليزية يقبل أي إدخال
+  function validateLoginIdentifier(identifier) {
+    if (!identifier) {
+      return "برجاء إدخال الإيميل الجامعي أو الرقم القومي أو اسم المستخدم أولاً";
+    }
+    if (/^[0-9]/.test(identifier)) {
+      if (!/^[0-9]{14}$/.test(identifier)) {
+        return "عند إدخال الرقم القومي، يجب أن يتكون من 14 رقماً صحيحاً فقط!";
+      }
+      return null;
+    }
+    if (/^[a-zA-Z]/.test(identifier)) {
+      return null;
+    }
+    return "يجب أن يبدأ الإدخال إما بالرقم القومي (14 رقم) أو بحروف إنجليزية (الإيميل / اسم المستخدم)";
+  }
+
   const programsByLevel = {
     "Level 1": ["Biological Sciences", "Natural Sciences", "Geological Sciences"],
     "Level 2": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Chemistry and Microbiology", "Botany and Chemistry", "Botany and Microbiology", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"],
-    "Level 3": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Chemistry and Microbiology", "Botany and Chemistry", "Botany and Microbiology", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"],
-    "Level 4": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Chemistry and Microbiology", "Botany and Chemistry", "Botany and Microbiology", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"]
+    "Level 3": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Botany and Chemistry", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"],
+    "Level 4": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Botany and Chemistry", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"]
   };
 
   const headContacts = {
@@ -340,6 +372,7 @@
       if (result.status === "success") {
         showMsg(result.message, false);
         document.getElementById("loginIdentifier").value = email.split("@")[0];
+        suggestFayoumEmail();
         setTimeout(() => switchTab("login"), 1500);
       } else {
         showMsg(result.message, true);
@@ -484,24 +517,6 @@
     document.getElementById("uploadsList").innerHTML = "";
     showMsg("");
   }
-  function validateLoginIdentifier(identifier) {
-  if (!identifier) {
-    return "برجاء إدخال الإيميل الجامعي أو الرقم القومي أو اسم المستخدم أولاً";
-  }
-  // لو بدأ برقم -> لازم يكون 14 رقم فقط
-  if (/^[0-9]/.test(identifier)) {
-    if (!/^[0-9]{14}$/.test(identifier)) {
-      return "عند إدخال الرقم القومي، يجب أن يتكون من 14 رقماً صحيحاً فقط!";
-    }
-    return null; // صحيح
-  }
-  // لو بدأ بحرف إنجليزي -> يقبل أي حاجة (إيميل أو اسم مستخدم)
-  if (/^[a-zA-Z]/.test(identifier)) {
-    return null; // صحيح
-  }
-  // لو بدأ بحرف عربي أو رمز غير مسموح
-  return "يجب أن يبدأ الإدخال إما بالرقم القومي (14 رقم) أو بحروف إنجليزية (الإيميل / اسم المستخدم)";
-}
 </script>
 </body>
 </html>

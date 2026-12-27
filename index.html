@@ -245,18 +245,23 @@
   // التحقق الذكي: لو بدأ برقم يشترط 14 رقماً، ولو بدأ بحروف إنجليزية يقبل أي إدخال
   function validateLoginIdentifier(identifier) {
     if (!identifier) {
-      return "برجاء إدخال الإيميل الجامعي أو الرقم القومي أو اسم المستخدم أولاً";
+      return "برجاء إدخال الرقم القومي (14 رقم) أو الإيميل الجامعي (@fayoum.edu.eg)";
     }
+    // لو بدأ برقم -> لازم 14 رقم بالضبط
     if (/^[0-9]/.test(identifier)) {
       if (!/^[0-9]{14}$/.test(identifier)) {
-        return "عند إدخال الرقم القومي، يجب أن يتكون من 14 رقماً صحيحاً فقط!";
+        return "الرقم القومي يجب أن يتكون من 14 رقماً صحيحاً فقط!";
       }
-      return null;
+      return null; // صحيح
     }
+    // لو بدأ بحرف إنجليزي -> لازم ينتهي بـ @fayoum.edu.eg
     if (/^[a-zA-Z]/.test(identifier)) {
-      return null;
+      if (!identifier.toLowerCase().endsWith("@fayoum.edu.eg")) {
+        return "الإيميل الجامعي يجب أن ينتهي بـ @fayoum.edu.eg (اضغط على الاقتراح أسفل الخانة للإكمال)";
+      }
+      return null; // صحيح
     }
-    return "يجب أن يبدأ الإدخال إما بالرقم القومي (14 رقم) أو بحروف إنجليزية (الإيميل / اسم المستخدم)";
+    return "يجب إدخال الرقم القومي (14 رقم) أو الإيميل الجامعي (@fayoum.edu.eg)";
   }
 
   const programsByLevel = {

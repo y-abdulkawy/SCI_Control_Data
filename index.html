@@ -108,7 +108,7 @@
     <!-- فورم تسجيل الدخول -->
     <div id="loginForm">
       <label>الإيميل الجامعي أو الرقم القومي أو اسم المستخدم (قبل @)</label>
-      <input type="text" id="loginIdentifier" class="ltr" list="savedUsers" placeholder="yma00 أو الإيميل أو الرقم القومي" oninput="suggestFayoumEmail()">
+      <input type="text" id="loginIdentifier" class="ltr" list="savedUsers" placeholder="الرقم القومي (14 رقم) أو الإيميل الجامعي" oninput="suggestFayoumEmail()">
       <datalist id="savedUsers"></datalist>
       <div id="emailHint" class="email-hint" onclick="applyEmailHint()"></div>
 
@@ -224,9 +224,23 @@
 
   // اقتراح تكملة @fayoum.edu.eg عند الكتابة بحروف إنجليزية
   function suggestFayoumEmail() {
-    const val = document.getElementById("loginIdentifier").value.trim();
+    const input = document.getElementById("loginIdentifier");
+    let val = input.value;
     const hint = document.getElementById("emailHint");
-
+  
+    // لو بدأ برقم -> امنع الحروف واقطع أي زيادة عن 14 رقم فوراً
+    if (/^[0-9]/.test(val)) {
+      val = val.replace(/[^0-9]/g, "").slice(0, 14);
+      input.value = val;
+      if (val.length < 14) {
+        hint.innerText = `متبقي ${14 - val.length} أرقام لاكتمال الرقم القومي`;
+      } else {
+        hint.innerText = "✓ الرقم القومي مكتمل (14 رقم)";
+      }
+      return;
+    }
+  
+    // لو بدأ بحرف إنجليزي -> اقترح تكملة @fayoum.edu.eg
     if (/^[a-zA-Z]/.test(val) && !val.includes("@")) {
       hint.innerText = `هل تقصد: ${val}@fayoum.edu.eg ؟ (اضغط للإكمال)`;
     } else {

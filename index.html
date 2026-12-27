@@ -23,7 +23,7 @@
       border-radius: 12px;
       box-shadow: 0 4px 15px rgba(0,0,0,0.1);
       width: 100%;
-      max-width: 540px;
+      max-width: 680px;
     }
     .font-controls {
       display: flex;
@@ -65,6 +65,38 @@
     .head-info { background: #f8f9fa; border-right: 4px solid #1a4b8c; padding: 10px 12px; margin-top: 10px; font-size: 0.85rem; color: #444; direction: ltr; text-align: left; }
     .logout-btn { background: #d93025; margin-top: 10px; font-size: 0.9rem; padding: 10px; }
     .logout-btn:hover { background: #b22219; }
+
+    /* تنسيق جدول الملفات المرفوعة سابقاً */
+    .history-box {
+      margin-top: 26px;
+      border-top: 2px solid #e0e0e0;
+      padding-top: 16px;
+    }
+    .history-box h3 {
+      margin: 0 0 12px 0;
+      color: #1a4b8c;
+      font-size: 1.1rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+    }
+    th { background: #1a4b8c; color: white; }
+    tr:nth-child(even) { background: #f9f9f9; }
+    .view-link {
+      color: #0f766e;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    .view-link:hover { text-decoration: underline; }
+    .empty-history { color: #666; font-size: 0.9rem; text-align: center; padding: 10px; }
   </style>
 </head>
 <body>
@@ -100,7 +132,7 @@
       <button id="loginBtn" onclick="handleLogin()">دخول</button>
     </div>
 
-    <!-- فورم إنشاء حساب جديد (بدون OTP) -->
+    <!-- فورم إنشاء حساب جديد -->
     <div id="registerForm" class="hidden">
       <label>الاسم الرباعي بالعربي</label>
       <input type="text" id="regName" placeholder="مثال: أحمد محمد علي حسن">
@@ -108,8 +140,8 @@
       <label>الرقم القومي (14 رقم)</label>
       <input type="text" id="regNationalId" class="ltr" placeholder="2800101..." maxlength="14">
 
-      <label>رقم الهاتف</label>
-      <input type="text" id="regPhone" class="ltr" placeholder="010...">
+      <label>رقم الهاتف (يبدأ بـ 20 متبوعاً بـ 10 أرقام)</label>
+      <input type="text" id="regPhone" class="ltr" placeholder="201012345678" maxlength="12">
 
       <label>الإيميل الجامعي</label>
       <input type="email" id="regEmail" placeholder="example@fayoum.edu.eg">
@@ -164,6 +196,12 @@
 
     <button id="uploadBtn" onclick="handleUpload()">رفع الملف</button>
     <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+
+    <!-- قسم عرض الملفات المرفوعة سابقاً -->
+    <div class="history-box">
+      <h3>الملفات التي قمت برفعها سابقاً:</h3>
+      <div id="uploadsList"></div>
+    </div>
   </div>
 
   <div id="msg"></div>
@@ -192,13 +230,13 @@
   const programsByLevel = {
     "Level 1": ["Biological Sciences", "Natural Sciences", "Geological Sciences"],
     "Level 2": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Chemistry and Microbiology", "Botany and Chemistry", "Botany and Microbiology", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"],
-    "Level 3": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Botany and Chemistry", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"],
-    "Level 4": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Botany and Chemistry", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"]
+    "Level 3": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Chemistry and Microbiology", "Botany and Chemistry", "Botany and Microbiology", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"],
+    "Level 4": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Chemistry and Microbiology", "Botany and Chemistry", "Botany and Microbiology", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"]
   };
 
   const headContacts = {
-    "Level 1": "Control Head: ssa06@fayoum.edu.eg | 01011383261",
-    "Level 2": "Control Head: amh03@fayoum.edu.eg | 01029920006",
+    "Level 1": "Control Head: ssa06@fayoum.edu.eg",
+    "Level 2": "Control Head: amh03@fayoum.edu.eg",
     "Level 3": "Control Head: iei00@fayoum.edu.eg",
     "Level 4": "Control Head: ysm01@fayoum.edu.eg"
   };
@@ -250,6 +288,31 @@
     el.innerText = text;
   }
 
+  function renderUploadsHistory(uploads) {
+    const container = document.getElementById("uploadsList");
+    if (!uploads || uploads.length === 0) {
+      container.innerHTML = '<div class="empty-history">لا توجد ملفات مرفوعة سابقاً لهذا الحساب.</div>';
+      return;
+    }
+
+    let html = '<div class="table-wrap"><table><thead><tr>' +
+      '<th>التاريخ</th><th>المقرر</th><th>العام / الفصل</th><th>الفرقة / البرنامج</th><th>الملف</th>' +
+      '</tr></thead><tbody>';
+
+    uploads.forEach(u => {
+      html += `<tr>
+        <td dir="ltr">${u.date}</td>
+        <td>${u.courseName}</td>
+        <td dir="ltr">${u.academicYear}<br>${u.semester}</td>
+        <td dir="ltr">${u.level}<br>${u.program}</td>
+        <td><a class="view-link" href="${u.fileUrl}" target="_blank" rel="noopener">عرض الملف</a></td>
+      </tr>`;
+    });
+
+    html += '</tbody></table></div>';
+    container.innerHTML = html;
+  }
+
   async function handleRegister() {
     const fullName = document.getElementById("regName").value.trim();
     const nationalId = document.getElementById("regNationalId").value.trim();
@@ -259,6 +322,9 @@
 
     if (!fullName || !nationalId || !phone || !email) {
       return showMsg("برجاء استكمال جميع البيانات", true);
+    }
+    if (!/^20\d{10}$/.test(phone)) {
+      return showMsg("رقم الهاتف يجب أن يبدأ بـ 20 متبوعاً بـ 10 أرقام (مثال: 201012345678)", true);
     }
 
     btn.disabled = true;
@@ -337,6 +403,7 @@
         document.getElementById("authSection").classList.add("hidden");
         document.getElementById("uploadSection").classList.remove("hidden");
         document.getElementById("welcomeText").innerText = "أهلاً بحضرتك د. " + result.name;
+        renderUploadsHistory(result.uploads);
         showMsg("");
       } else {
         showMsg(result.message, true);
@@ -391,6 +458,7 @@
           showMsg(result.message, false);
           document.getElementById("courseName").value = "";
           document.getElementById("fileInput").value = "";
+          renderUploadsHistory(result.uploads);
         } else {
           showMsg(result.message, true);
         }
@@ -407,6 +475,7 @@
     document.getElementById("uploadSection").classList.add("hidden");
     document.getElementById("authSection").classList.remove("hidden");
     document.getElementById("loginOtp").value = "";
+    document.getElementById("uploadsList").innerHTML = "";
     showMsg("");
   }
 </script>

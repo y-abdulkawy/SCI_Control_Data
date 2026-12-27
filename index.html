@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty of Science - Control File Upload Portal</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px; }
+    .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 480px; }
+    h2 { text-align: center; color: #1a4b8c; margin-top: 0; margin-bottom: 5px; }
+    .subtitle { text-align: center; color: #666; font-size: 13px; margin-bottom: 20px; }
+    label { display: block; margin-top: 12px; font-weight: bold; font-size: 14px; color: #333; }
+    input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+    select, input[type="email"], input[type="password"], .ltr { direction: ltr; text-align: left; }
+    button { width: 100%; padding: 12px; margin-top: 15px; background: #1a4b8c; color: white; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; font-weight: bold; }
+    button:hover { background: #123666; }
+    button:disabled { background: #999; cursor: not-allowed; }
+    .otp-btn { background: #0f766e; margin-top: 8px; padding: 9px; font-size: 14px; }
+    .otp-btn:hover { background: #0d5c56; }
+    .tabs { display: flex; margin-bottom: 15px; border-bottom: 2px solid #e0e0e0; }
+    .tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; font-weight: bold; color: #666; }
+    .tab.active { color: #1a4b8c; border-bottom: 3px solid #1a4b8c; }
+    #msg { margin-top: 15px; text-align: center; font-weight: bold; font-size: 14px; white-space: pre-line; }
+    .hidden { display: none; }
+    .welcome { background: #e8f0fe; padding: 10px; border-radius: 6px; color: #1a4b8c; text-align: center; margin-bottom: 15px; font-weight: bold; }
+    .head-info { background: #f8f9fa; border-right: 3px solid #1a4b8c; padding: 8px 10px; margin-top: 10px; font-size: 12px; color: #444; direction: ltr; text-align: left; }
+    .logout-btn { background: #d93025; margin-top: 10px; font-size: 14px; padding: 8px; }
+    .logout-btn:hover { background: #b22219; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>بوابة كنترول كلية العلوم</h2>
+  <div class="subtitle">Faculty of Science - Fayoum University</div>
+
+  <!-- شاشة الدخول وإنشاء الحساب -->
+  <div id="authSection">
+    <div class="tabs">
+      <div id="tabLogin" class="tab active" onclick="switchTab('login')">تسجيل الدخول</div>
+      <div id="tabRegister" class="tab" onclick="switchTab('register')">إنشاء حساب جديد</div>
+    </div>
+
+    <!-- فورم تسجيل الدخول -->
+    <div id="loginForm">
+      <label>الإيميل الجامعي (Username)</label>
+      <input type="email" id="loginEmail" placeholder="example@fayoum.edu.eg">
+      <button type="button" class="otp-btn" id="loginOtpBtn" onclick="sendOtp('loginEmail', 'loginOtpBtn')">إرسال كود التحقق (OTP) للإيميل</button>
+
+      <label>كود التحقق المرسل للإيميل (6 أرقام)</label>
+      <input type="text" id="loginOtp" class="ltr" placeholder="123456" maxlength="6">
+
+      <label>الرقم القومي (Password)</label>
+      <input type="password" id="loginNationalId" placeholder="14 رقم" maxlength="14">
+
+      <button id="loginBtn" onclick="handleLogin()">تحقق ودخول</button>
+    </div>
+
+    <!-- فورم إنشاء حساب جديد -->
+    <div id="registerForm" class="hidden">
+      <label>الاسم الرباعي بالعربي</label>
+      <input type="text" id="regName" placeholder="مثال: أحمد محمد علي حسن">
+
+      <label>الرقم القومي (14 رقم - سيُستخدم ككلمة مرور)</label>
+      <input type="text" id="regNationalId" class="ltr" placeholder="2800101..." maxlength="14">
+
+      <label>رقم الهاتف</label>
+      <input type="text" id="regPhone" class="ltr" placeholder="010...">
+
+      <label>الإيميل الجامعي (سيُستخدم كاسم مستخدم)</label>
+      <input type="email" id="regEmail" placeholder="example@fayoum.edu.eg">
+      <button type="button" class="otp-btn" id="regOtpBtn" onclick="sendOtp('regEmail', 'regOtpBtn')">إرسال كود التحقق (OTP) للإيميل</button>
+
+      <label>كود التحقق المرسل للإيميل (6 أرقام)</label>
+      <input type="text" id="regOtp" class="ltr" placeholder="123456" maxlength="6">
+
+      <button id="regBtn" onclick="handleRegister()">توثيق وإنشاء الحساب</button>
+    </div>
+  </div>
+
+  <!-- شاشة رفع الملفات -->
+  <div id="uploadSection" class="hidden">
+    <div class="welcome" id="welcomeText"></div>
+
+    <label>العام الدراسي (Academic Year)</label>
+    <select id="academicYear">
+      <option value="">-- Select Academic Year --</option>
+      <option value="2026-2027" selected>2026-2027</option>
+      <option value="2027-2028">2027-2028</option>
+      <option value="2028-2029">2028-2029</option>
+      <option value="2029-2030">2029-2030</option>
+      <option value="2030-2031">2030-2031</option>
+    </select>
+
+    <label>الفصل الدراسي (Semester)</label>
+    <select id="semester">
+      <option value="">-- Select Semester --</option>
+      <option value="First Semester">First Semester</option>
+      <option value="Second Semester">Second Semester</option>
+      <option value="Summer Semester">Summer Semester</option>
+    </select>
+
+    <label>كنترول الفرقة (Level)</label>
+    <select id="level" onchange="updatePrograms()">
+      <option value="">-- Select Level --</option>
+      <option value="Level 1">Level 1</option>
+      <option value="Level 2">Level 2</option>
+      <option value="Level 3">Level 3</option>
+      <option value="Level 4">Level 4</option>
+    </select>
+
+    <div id="headInfo" class="head-info hidden"></div>
+
+    <label>الشعبة / البرنامج (Program)</label>
+    <select id="program" disabled>
+      <option value="">-- Select Level First --</option>
+    </select>
+
+    <label>اسم المقرر (Course Name)</label>
+    <input type="text" id="courseName" placeholder="اكتب اسم المقرر (سيُسمى الملف به + بريدك الجامعي)">
+
+    <label>اختر الملف (Excel / PDF / Word)</label>
+    <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.xls,.xlsx">
+
+    <button id="uploadBtn" onclick="handleUpload()">رفع الملف</button>
+    <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+  </div>
+
+  <div id="msg"></div>
+</div>
+
+<script>
+  const SCRIPT_URL = "ضع_هنا_رابط_الـ_WEB_APP_URL";
+  let currentDoctor = {};
+
+  const programsByLevel = {
+    "Level 1": ["Biological Sciences", "Natural Sciences", "Geological Sciences"],
+    "Level 2": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Chemistry and Microbiology", "Botany and Chemistry", "Botany and Microbiology", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"],
+    "Level 3": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Botany and Chemistry", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"],
+    "Level 4": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Botany and Chemistry", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"]
+  };
+
+  const headContacts = {
+    "Level 1": "Control Head: ssa06@fayoum.edu.eg | 01011383261",
+    "Level 2": "Control Head: amh03@fayoum.edu.eg | 01029920006",
+    "Level 3": "Control Head: iei00@fayoum.edu.eg",
+    "Level 4": "Control Head: ysm01@fayoum.edu.eg"
+  };
+
+  function switchTab(tab) {
+    showMsg("");
+    if (tab === "login") {
+      document.getElementById("tabLogin").classList.add("active");
+      document.getElementById("tabRegister").classList.remove("active");
+      document.getElementById("loginForm").classList.remove("hidden");
+      document.getElementById("registerForm").classList.add("hidden");
+    } else {
+      document.getElementById("tabRegister").classList.add("active");
+      document.getElementById("tabLogin").classList.remove("active");
+      document.getElementById("registerForm").classList.remove("hidden");
+      document.getElementById("loginForm").classList.add("hidden");
+    }
+  }
+
+  function updatePrograms() {
+    const level = document.getElementById("level").value;
+    const programSelect = document.getElementById("program");
+    const headInfo = document.getElementById("headInfo");
+
+    programSelect.innerHTML = "";
+    if (!level || !programsByLevel[level]) {
+      programSelect.innerHTML = '<option value="">-- Select Level First --</option>';
+      programSelect.disabled = true;
+      headInfo.classList.add("hidden");
+      return;
+    }
+
+    programSelect.innerHTML = '<option value="">-- Select Program --</option>';
+    programsByLevel[level].forEach(prog => {
+      const opt = document.createElement("option");
+      opt.value = prog;
+      opt.textContent = prog;
+      programSelect.appendChild(opt);
+    });
+    programSelect.disabled = false;
+
+    headInfo.innerText = headContacts[level] || "";
+    headInfo.classList.remove("hidden");
+  }
+
+  function showMsg(text, isError = false) {
+    const el = document.getElementById("msg");
+    el.style.color = isError ? "#d93025" : "#188038";
+    el.innerText = text;
+  }
+
+  async function sendOtp(emailInputId, btnId) {
+    const email = document.getElementById(emailInputId).value.trim();
+    const btn = document.getElementById(btnId);
+
+    if (!email || !email.toLowerCase().endsWith("@fayoum.edu.eg")) {
+      return showMsg("برجاء إدخال إيميل جامعي صحيح (@fayoum.edu.eg) أولاً", true);
+    }
+
+    btn.disabled = true;
+    showMsg("جاري إرسال كود التحقق...");
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "send_otp", email })
+      });
+      const result = await res.json();
+      showMsg(result.message, result.status !== "success");
+    } catch (e) {
+      showMsg("حدث خطأ أثناء إرسال الكود", true);
+    }
+    setTimeout(() => { btn.disabled = false; }, 15000);
+  }
+
+  async function handleRegister() {
+    const fullName = document.getElementById("regName").value.trim();
+    const nationalId = document.getElementById("regNationalId").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const otp = document.getElementById("regOtp").value.trim();
+    const btn = document.getElementById("regBtn");
+
+    if (!fullName || !nationalId || !phone || !email || !otp) {
+      return showMsg("برجاء استكمال جميع البيانات وكود التحقق", true);
+    }
+
+    btn.disabled = true;
+    showMsg("جاري التحقق وإنشاء الحساب...");
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "register", fullName, nationalId, phone, email, otp })
+      });
+      const result = await res.json();
+
+      if (result.status === "success") {
+        showMsg(result.message, false);
+        document.getElementById("loginEmail").value = email;
+        setTimeout(() => switchTab("login"), 1500);
+      } else {
+        showMsg(result.message, true);
+      }
+    } catch (e) {
+      showMsg("حدث خطأ في الاتصال بالخادم", true);
+    }
+    btn.disabled = false;
+  }
+
+  async function handleLogin() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const otp = document.getElementById("loginOtp").value.trim();
+    const nationalId = document.getElementById("loginNationalId").value.trim();
+    const btn = document.getElementById("loginBtn");
+
+    if (!email || !otp || !nationalId) {
+      return showMsg("برجاء إدخال الإيميل الجامعي وكود التحقق والرقم القومي", true);
+    }
+
+    btn.disabled = true;
+    showMsg("جاري التحقق والدخول...");
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "login", email, nationalId, otp })
+      });
+      const result = await res.json();
+
+      if (result.status === "success") {
+        currentDoctor = {
+          name: result.name,
+          nationalId: result.nationalId,
+          phone: result.phone,
+          email: result.email
+        };
+        document.getElementById("authSection").classList.add("hidden");
+        document.getElementById("uploadSection").classList.remove("hidden");
+        document.getElementById("welcomeText").innerText = "أهلاً بحضرتك د. " + result.name;
+        showMsg("");
+      } else {
+        showMsg(result.message, true);
+      }
+    } catch (e) {
+      showMsg("حدث خطأ في الاتصال بالخادم", true);
+    }
+    btn.disabled = false;
+  }
+
+  function handleUpload() {
+    const academicYear = document.getElementById("academicYear").value;
+    const semester = document.getElementById("semester").value;
+    const level = document.getElementById("level").value;
+    const program = document.getElementById("program").value;
+    const courseName = document.getElementById("courseName").value.trim();
+    const fileInput = document.getElementById("fileInput");
+    const btn = document.getElementById("uploadBtn");
+
+    if (!academicYear || !semester || !level || !program || !courseName || !fileInput.files[0]) {
+      return showMsg("برجاء استكمال جميع البيانات واختيار الملف", true);
+    }
+
+    const file = fileInput.files[0];
+    btn.disabled = true;
+    showMsg("جاري رفع الملف وتوثيقه وإرسال الإشعار...");
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const base64Data = e.target.result.split(",")[1];
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "upload",
+            name: currentDoctor.name,
+            nationalId: currentDoctor.nationalId,
+            phone: currentDoctor.phone,
+            email: currentDoctor.email,
+            academicYear,
+            semester,
+            level,
+            program,
+            courseName,
+            fileName: file.name,
+            mimeType: file.type,
+            fileBase64: base64Data
+          })
+        });
+        const result = await res.json();
+        if (result.status === "success") {
+          showMsg(result.message, false);
+          document.getElementById("courseName").value = "";
+          document.getElementById("fileInput").value = "";
+        } else {
+          showMsg(result.message, true);
+        }
+      } catch (err) {
+        showMsg("حدث خطأ أثناء الرفع", true);
+      }
+      btn.disabled = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function logout() {
+    currentDoctor = {};
+    document.getElementById("uploadSection").classList.add("hidden");
+    document.getElementById("authSection").classList.remove("hidden");
+    document.getElementById("loginNationalId").value = "";
+    document.getElementById("loginOtp").value = "";
+    showMsg("");
+  }
+</script>
+</body>
+</html>

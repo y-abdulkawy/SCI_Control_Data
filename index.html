@@ -354,8 +354,9 @@
     const identifier = document.getElementById("loginIdentifier").value.trim();
     const btn = document.getElementById("loginOtpBtn");
 
-    if (!identifier) {
-      return showMsg("برجاء إدخال الإيميل الجامعي أو الرقم القومي أو اسم المستخدم أولاً", true);
+    const checkError = validateLoginIdentifier(identifier);
+    if (checkError) {
+      return showMsg(checkError, true);
     }
 
     btn.disabled = true;
@@ -379,8 +380,12 @@
     const otp = document.getElementById("loginOtp").value.trim();
     const btn = document.getElementById("loginBtn");
 
-    if (!identifier || !otp) {
-      return showMsg("برجاء إدخال بيانات الحساب وكود الدخول (OTP)", true);
+    const checkError = validateLoginIdentifier(identifier);
+    if (checkError) {
+      return showMsg(checkError, true);
+    }
+    if (!otp) {
+      return showMsg("برجاء إدخال كود الدخول (OTP)", true);
     }
 
     btn.disabled = true;
@@ -394,6 +399,7 @@
       const result = await res.json();
 
       if (result.status === "success") {
+        localStorage.setItem("lastLoginId", identifier);
         currentDoctor = {
           name: result.name,
           nationalId: result.nationalId,
@@ -478,6 +484,24 @@
     document.getElementById("uploadsList").innerHTML = "";
     showMsg("");
   }
+  function validateLoginIdentifier(identifier) {
+  if (!identifier) {
+    return "برجاء إدخال الإيميل الجامعي أو الرقم القومي أو اسم المستخدم أولاً";
+  }
+  // لو بدأ برقم -> لازم يكون 14 رقم فقط
+  if (/^[0-9]/.test(identifier)) {
+    if (!/^[0-9]{14}$/.test(identifier)) {
+      return "عند إدخال الرقم القومي، يجب أن يتكون من 14 رقماً صحيحاً فقط!";
+    }
+    return null; // صحيح
+  }
+  // لو بدأ بحرف إنجليزي -> يقبل أي حاجة (إيميل أو اسم مستخدم)
+  if (/^[a-zA-Z]/.test(identifier)) {
+    return null; // صحيح
+  }
+  // لو بدأ بحرف عربي أو رمز غير مسموح
+  return "يجب أن يبدأ الإدخال إما بالرقم القومي (14 رقم) أو بحروف إنجليزية (الإيميل / اسم المستخدم)";
+}
 </script>
 </body>
 </html>

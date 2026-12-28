@@ -1,150 +1,134 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Faculty of Science - Control File Upload Portal</title>
+  <title>بوابة كنترول كلية العلوم - جامعة الفيوم</title>
   <style>
-    :root { --base-font: 17px; }
-    html { font-size: var(--base-font); }
+    :root { --font-scale: 16px; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: #f4f6f9;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      margin: 0;
-      padding: 15px;
+      margin: 0; padding: 20px; background: #f1f5f9; color: #1e293b;
+      font-size: var(--font-scale); display: flex; justify-content: center; min-height: 100vh;
     }
-    .card {
-      background: white;
-      padding: 28px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-      width: 100%;
-      max-width: 680px;
+    .container {
+      background: #fff; width: 100%; max-width: 720px; padding: 28px;
+      border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); height: fit-content;
     }
-    .font-controls {
-      display: flex;
-      justify-content: flex-start;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 12px;
+    .font-controls { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 0.85rem; }
+    .font-controls button {
+      background: #e2e8f0; color: #0f3d75; border: 1px solid #cbd5e1;
+      border-radius: 6px; padding: 3px 10px; cursor: pointer; font-weight: bold; width: auto; margin: 0;
     }
-    .font-controls span { font-size: 0.8rem; color: #555; margin-left: 4px; }
-    .font-btn {
-      width: auto; margin: 0; padding: 4px 10px; font-size: 0.85rem;
-      background: #e8f0fe; color: #1a4b8c; border: 1px solid #c5d9f6;
-      border-radius: 5px; cursor: pointer; font-weight: bold;
+    h2 { text-align: center; color: #0f3d75; margin: 0 0 6px; }
+    .subtitle { text-align: center; color: #64748b; font-size: 0.9rem; margin-bottom: 14px; }
+    #liveClock {
+      text-align: center; font-size: 0.9rem; color: #0f766e; background: #f0fdfa;
+      border: 1px solid #99f6e4; border-radius: 6px; padding: 6px; margin-bottom: 16px; font-weight: bold;
     }
-    .font-btn:hover { background: #d2e3fc; }
-    h2 { text-align: center; color: #1a4b8c; margin-top: 0; margin-bottom: 6px; font-size: 1.5rem; }
-    .subtitle { text-align: center; color: #666; font-size: 0.9rem; margin-bottom: 20px; }
-    label { display: block; margin-top: 14px; font-weight: bold; font-size: 0.95rem; color: #333; }
+    .tabs { display: flex; border-bottom: 2px solid #e2e8f0; margin-bottom: 20px; }
+    .tab {
+      flex: 1; text-align: center; padding: 10px; cursor: pointer;
+      font-weight: bold; color: #64748b; border-bottom: 3px solid transparent; transition: 0.2s;
+    }
+    .tab.active { color: #0f3d75; border-bottom-color: #0f3d75; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.95rem; }
     input, select {
-      width: 100%; padding: 12px; margin-top: 6px; border: 1px solid #ccc;
-      border-radius: 6px; box-sizing: border-box; font-size: 0.95rem;
+      width: 100%; padding: 11px; margin-bottom: 14px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 0.95rem; background: #fff;
     }
-    select, input[type="email"], .ltr { direction: ltr; text-align: left; }
-    .email-hint {
-      font-size: 0.82rem; color: #0f766e; margin-top: 4px;
-      direction: ltr; text-align: left; cursor: pointer; font-weight: bold;
-    }
-    .email-hint:hover { text-decoration: underline; }
+    .ltr { direction: ltr; text-align: left; }
     button {
-      width: 100%; padding: 13px; margin-top: 16px; background: #1a4b8c;
-      color: white; border: none; border-radius: 6px; font-size: 1rem;
-      cursor: pointer; font-weight: bold;
+      width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 1rem;
+      font-weight: bold; cursor: pointer; margin-bottom: 10px; transition: 0.2s;
     }
-    button:hover { background: #123666; }
-    button:disabled { background: #999; cursor: not-allowed; }
-    .otp-btn { background: #0f766e; margin-top: 8px; padding: 10px; font-size: 0.9rem; }
-    .otp-btn:hover { background: #0d5c56; }
-    .tabs { display: flex; margin-bottom: 16px; border-bottom: 2px solid #e0e0e0; }
-    .tab { flex: 1; text-align: center; padding: 11px; cursor: pointer; font-weight: bold; color: #666; font-size: 1rem; }
-    .tab.active { color: #1a4b8c; border-bottom: 3px solid #1a4b8c; }
-    #msg { margin-top: 16px; text-align: center; font-weight: bold; font-size: 0.95rem; white-space: pre-line; }
+    .btn-primary { background: #0f3d75; color: #fff; }
+    .btn-primary:hover { background: #0b2e59; }
+    .btn-teal { background: #0f766e; color: #fff; }
+    .btn-teal:hover { background: #0d625c; }
+    .btn-danger { background: #dc2626; color: #fff; margin-top: 10px; }
+    .hint { font-size: 0.85rem; color: #0f766e; margin-top: -10px; margin-bottom: 12px; cursor: pointer; font-weight: 600; }
+    .msg { padding: 10px; border-radius: 8px; margin-bottom: 14px; font-size: 0.95rem; text-align: center; font-weight: 600; }
+    .msg.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .msg.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .welcome { background: #eff6ff; color: #0f3d75; padding: 10px; border-radius: 8px; text-align: center; font-weight: bold; margin-bottom: 14px; border: 1px solid #bfdbfe; }
+    .head-info { background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px; border-radius: 6px; font-size: 0.85rem; margin-bottom: 14px; text-align: center; }
     .hidden { display: none; }
-    .welcome { background: #e8f0fe; padding: 12px; border-radius: 6px; color: #1a4b8c; text-align: center; margin-bottom: 15px; font-weight: bold; font-size: 1rem; }
-    .head-info { background: #f8f9fa; border-right: 4px solid #1a4b8c; padding: 10px 12px; margin-top: 10px; font-size: 0.85rem; color: #444; direction: ltr; text-align: left; }
-    .logout-btn { background: #d93025; margin-top: 10px; font-size: 0.9rem; padding: 10px; }
-    .logout-btn:hover { background: #b22219; }
-    .history-box { margin-top: 26px; border-top: 2px solid #e0e0e0; padding-top: 16px; }
-    .history-box h3 { margin: 0 0 12px 0; color: #1a4b8c; font-size: 1.1rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.82rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px; text-align: center; }
+    th { background: #0f3d75; color: #fff; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
-    th { background: #1a4b8c; color: white; }
-    tr:nth-child(even) { background: #f9f9f9; }
-    .view-link { color: #0f766e; font-weight: bold; text-decoration: none; }
-    .view-link:hover { text-decoration: underline; }
-    .empty-history { color: #666; font-size: 0.9rem; text-align: center; padding: 10px; }
   </style>
 </head>
 <body>
-
-<div class="card">
-  <!-- شريط التحكم في حجم الخط -->
+<div class="container">
   <div class="font-controls">
     <span>حجم الخط:</span>
-    <button type="button" class="font-btn" onclick="changeFontSize(2)" title="تكبير الخط">A+</button>
-    <button type="button" class="font-btn" onclick="resetFontSize()" title="الحجم الافتراضي">A</button>
-    <button type="button" class="font-btn" onclick="changeFontSize(-2)" title="تصغير الخط">A-</button>
+    <button onclick="changeFontSize(1)">+A</button>
+    <button onclick="changeFontSize(0)">A</button>
+    <button onclick="changeFontSize(-1)">-A</button>
   </div>
 
   <h2>بوابة كنترول كلية العلوم</h2>
   <div class="subtitle">Faculty of Science - Fayoum University</div>
-  <div id="liveClock" style="text-align:center; font-size:0.9rem; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; border-radius:6px; padding:6px; margin-top:-10px; margin-bottom:16px; font-weight:bold;" dir="ltr"></div>
-  
+  <div id="liveClock" dir="ltr"></div>
 
-  <!-- شاشة الدخول وإنشاء الحساب -->
+  <div id="statusMsg" class="msg hidden"></div>
+
+  <!-- شاشة الدخول والتسجيل -->
   <div id="authSection">
     <div class="tabs">
-      <div id="tabLogin" class="tab active" onclick="switchTab('login')">تسجيل الدخول</div>
-      <div id="tabRegister" class="tab" onclick="switchTab('register')">إنشاء حساب جديد</div>
+      <div class="tab active" id="tabLogin" onclick="switchTab('login')">تسجيل الدخول</div>
+      <div class="tab" id="tabRegister" onclick="switchTab('register')">إنشاء حساب جديد</div>
     </div>
 
-    <!-- فورم تسجيل الدخول -->
+    <!-- تسجيل الدخول -->
     <div id="loginForm">
-      <label>الإيميل الجامعي أو الرقم القومي أو اسم المستخدم (قبل @)</label>
+      <label>الإيميل الجامعي (@fayoum.edu.eg) أو الرقم القومي (14 رقم)</label>
       <input type="text" id="loginIdentifier" class="ltr" list="savedUsers" placeholder="الرقم القومي (14 رقم) أو الإيميل الجامعي" oninput="suggestFayoumEmail()">
       <datalist id="savedUsers"></datalist>
-      <div id="emailHint" class="email-hint" onclick="applyEmailHint()"></div>
+      <div id="emailHint" class="hint" onclick="applyEmailHint()"></div>
 
-      <button type="button" class="otp-btn" id="loginOtpBtn" onclick="sendOtp()">إرسال كود الدخول (OTP) للإيميل</button>
+      <button class="btn-teal" onclick="handleSendOtp()">إرسال كود الدخول (OTP) للإيميل</button>
 
       <label>كود الدخول المرسل للإيميل (6 أرقام)</label>
-      <input type="text" id="loginOtp" class="ltr" placeholder="123456" maxlength="6">
-
-      <button id="loginBtn" onclick="handleLogin()">دخول</button>
+      <input type="text" id="loginOtp" class="ltr" maxlength="6" placeholder="123456">
+      <button class="btn-primary" onclick="handleLogin()">دخول</button>
     </div>
 
-    <!-- فورم إنشاء حساب جديد -->
+    <!-- إنشاء حساب جديد -->
     <div id="registerForm" class="hidden">
+      <label>الدرجة العلمية</label>
+      <select id="regTitle" dir="rtl" style="text-align:right;">
+        <option value="">-- اختر الدرجة العلمية --</option>
+        <option value="أ.د">أ.د (أستاذ دكتور)</option>
+        <option value="أ.م.د">أ.م.د (أستاذ مساعد دكتور)</option>
+        <option value="د">د (دكتور / مدرس)</option>
+      </select>
+
       <label>الاسم الرباعي بالعربي</label>
       <input type="text" id="regName" placeholder="مثال: أحمد محمد علي حسن">
 
       <label>الرقم القومي (14 رقم)</label>
-      <input type="text" id="regNationalId" class="ltr" placeholder="2800101..." maxlength="14">
+      <input type="text" id="regId" class="ltr" maxlength="14" placeholder="14 رقم" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,14)">
 
       <label>رقم الهاتف (يبدأ بـ 20 متبوعاً بـ 10 أرقام)</label>
-      <input type="text" id="regPhone" class="ltr" placeholder="201012345678" maxlength="12">
+      <input type="text" id="regPhone" class="ltr" maxlength="12" placeholder="201012345678" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)">
 
-      <label>الإيميل الجامعي</label>
-      <input type="email" id="regEmail" placeholder="example@fayoum.edu.eg">
+      <label>الإيميل الجامعي (@fayoum.edu.eg)</label>
+      <input type="email" id="regEmail" class="ltr" placeholder="name@fayoum.edu.eg">
 
-      <button id="regBtn" onclick="handleRegister()">إنشاء الحساب</button>
+      <button class="btn-primary" onclick="handleRegister()">تسجيل الحساب</button>
     </div>
   </div>
 
-  <!-- شاشة رفع الملفات -->
+  <!-- شاشة الرفع -->
   <div id="uploadSection" class="hidden">
     <div class="welcome" id="welcomeText"></div>
+
     <label>العام الدراسي (Academic Year)</label>
     <select id="academicYear">
-      <option value="">-- Select Academic Year --</option>
-      <option value="2026-2027" selected>2026-2027</option>
+      <option value="2026-2027">2026-2027</option>
       <option value="2027-2028">2027-2028</option>
       <option value="2028-2029">2028-2029</option>
       <option value="2029-2030">2029-2030</option>
@@ -152,14 +136,14 @@
     </select>
 
     <label>الفصل الدراسي (Semester)</label>
-    <select id="semester">
-      <option value="">-- Select Semester --</option>
-      <option value="First Semester">First Semester</option>
-      <option value="Second Semester">Second Semester</option>
-      <option value="Summer Semester">Summer Semester</option>
+    <select id="semester" dir="rtl" style="text-align:right;">
+      <option value="">-- اختر الفصل الدراسي --</option>
+      <option value="First Semester">الفصل الأول (الخريفي)</option>
+      <option value="Second Semester">الفصل الثاني (الربيعي)</option>
+      <option value="Summer Semester">الفصل الصيفي (الصيفي)</option>
     </select>
 
-    <label>كنترول الفرقة (Level)</label>
+    <label>المستوى / الفرقة (Level)</label>
     <select id="level" onchange="updatePrograms()">
       <option value="">-- Select Level --</option>
       <option value="Level 1">Level 1</option>
@@ -170,77 +154,108 @@
 
     <div id="headInfo" class="head-info hidden"></div>
 
-    <label>الشعبة / البرنامج (Program)</label>
+    <label>البرنامج (Program)</label>
     <select id="program" disabled>
       <option value="">-- Select Level First --</option>
     </select>
 
     <label>اسم المقرر (Course Name)</label>
-    <input type="text" id="courseName" placeholder="اكتب اسم المقرر (سيُسمى الملف به + بريدك الجامعي)">
+    <input type="text" id="courseName" placeholder="مثال: Organic Chemistry / كيمياء عضوية">
 
-    <label>اختر الملف (Excel / PDF / Word)</label>
-    <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.xls,.xlsx">
+    <label>اختر الملف (PDF / Excel / Word)</label>
+    <input type="file" id="fileInput">
 
-    <button id="uploadBtn" onclick="handleUpload()">رفع الملف</button>
-    <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+    <button class="btn-primary" onclick="handleUpload()">رفع الملف وتأمينه</button>
+    <button class="btn-danger" onclick="logout()">تسجيل الخروج</button>
 
-    <!-- قسم عرض الملفات المرفوعة سابقاً -->
-    <div class="history-box">
-      <h3>الملفات التي قمت برفعها سابقاً:</h3>
-      <div id="uploadsList"></div>
+    <div id="historyContainer" class="hidden">
+      <h3 style="color:#0f3d75; margin-top:24px; text-align:center;">الملفات التي قمت برفعها سابقاً</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ والوقت</th>
+              <th>العام / الفصل</th>
+              <th>المستوى / البرنامج</th>
+              <th>المقرر</th>
+              <th>الملف</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
-
-  <div id="msg"></div>
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyx9wHNbJIj8zY71BsHBMwpZzGV6A-W27_W9hWMP22u0xnDgPWVbUbVWlWkTpD5DAuk0Q/exec";
-  let currentDoctor = {};
+  const SCRIPT_URL = "https://script.google.com/a/macros/fayoum.edu.eg/s/AKfycbzblUqpIZ4NY16zT6p4SWToQCbgt8vy8PRvAcn1P4jqmIe_nHP7Gx1DlQcGOEsZLsuRrw/exec";
 
-  const DEFAULT_FONT = 17;
-  let currentFontSize = parseInt(localStorage.getItem("portalFontSize")) || DEFAULT_FONT;
-  document.documentElement.style.setProperty("--base-font", currentFontSize + "px");
+  const PROGRAMS = {
+    "Level 1": ["Biological Sciences", "Natural Sciences", "Geological Sciences"],
+    "Level 2": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Chemistry and Microbiology", "Botany and Chemistry", "Botany and Microbiology", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"],
+    "Level 3": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Chemistry and Microbiology", "Botany and Chemistry", "Botany and Microbiology", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"],
+    "Level 4": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Chemistry and Microbiology", "Botany and Chemistry", "Botany and Microbiology", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"]
+  };
+
+  const CONTROL_HEADS = {
+    "Level 1": "ssa06@fayoum.edu.eg",
+    "Level 2": "amh03@fayoum.edu.eg",
+    "Level 3": "iei00@fayoum.edu.eg",
+    "Level 4": "ysm01@fayoum.edu.eg"
+  };
+
+  let currentDoctor = null;
+  let currentFontSize = 16;
+
+  // الساعة الحية في كل الشاشات
+  function updateLiveClock() {
+    const el = document.getElementById("liveClock");
+    if (!el) return;
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("en-CA");
+    const timeStr = now.toLocaleTimeString("en-GB");
+    el.innerText = `📅 ${dateStr}  |  🕒 ${timeStr}`;
+  }
+  setInterval(updateLiveClock, 1000);
+  updateLiveClock();
 
   function changeFontSize(delta) {
-    currentFontSize = Math.min(26, Math.max(13, currentFontSize + delta));
-    document.documentElement.style.setProperty("--base-font", currentFontSize + "px");
-    localStorage.setItem("portalFontSize", currentFontSize);
+    currentFontSize = delta === 0 ? 16 : Math.min(22, Math.max(12, currentFontSize + delta));
+    document.documentElement.style.setProperty("--font-scale", currentFontSize + "px");
   }
 
-  function resetFontSize() {
-    currentFontSize = DEFAULT_FONT;
-    document.documentElement.style.setProperty("--base-font", currentFontSize + "px");
-    localStorage.setItem("portalFontSize", currentFontSize);
+  function showMsg(text, isError = false) {
+    const box = document.getElementById("statusMsg");
+    if (!text) { box.classList.add("hidden"); return; }
+    box.innerText = text;
+    box.className = "msg " + (isError ? "error" : "success");
+    box.classList.remove("hidden");
   }
 
-  // تحميل آخر معرف دخل بيه الدكتور على هذا الجهاز فقط
-  window.addEventListener("DOMContentLoaded", () => {
-    const saved = localStorage.getItem("lastLoginId");
-    if (saved) {
-      document.getElementById("savedUsers").innerHTML = `<option value="${saved}">`;
-    }
-  });
+  function switchTab(tab) {
+    showMsg("");
+    document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+    document.getElementById("tabRegister").classList.toggle("active", tab === "register");
+    document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+    document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+  }
 
-  // اقتراح تكملة @fayoum.edu.eg عند الكتابة بحروف إنجليزية
+  // التحقق الفوري للرقم القومي (14 رقم بالضبط) أو اقتراح الإيميل الجامعي
   function suggestFayoumEmail() {
     const input = document.getElementById("loginIdentifier");
     let val = input.value;
     const hint = document.getElementById("emailHint");
-  
-    // لو بدأ برقم -> امنع الحروف واقطع أي زيادة عن 14 رقم فوراً
+
     if (/^[0-9]/.test(val)) {
       val = val.replace(/[^0-9]/g, "").slice(0, 14);
       input.value = val;
-      if (val.length < 14) {
-        hint.innerText = `متبقي ${14 - val.length} أرقام لاكتمال الرقم القومي`;
-      } else {
-        hint.innerText = "✓ الرقم القومي مكتمل (14 رقم)";
-      }
+      hint.innerText = val.length < 14
+        ? `متبقي ${14 - val.length} أرقام لاكتمال الرقم القومي`
+        : "✓ الرقم القومي مكتمل (14 رقم)";
       return;
     }
-  
-    // لو بدأ بحرف إنجليزي -> اقترح تكملة @fayoum.edu.eg
+
     if (/^[a-zA-Z]/.test(val) && !val.includes("@")) {
       hint.innerText = `هل تقصد: ${val}@fayoum.edu.eg ؟ (اضغط للإكمال)`;
     } else {
@@ -257,220 +272,163 @@
     }
   }
 
-  // التحقق الذكي: لو بدأ برقم يشترط 14 رقماً، ولو بدأ بحروف إنجليزية يقبل أي إدخال
   function validateLoginIdentifier(identifier) {
-    if (!identifier) {
-      return "برجاء إدخال الرقم القومي (14 رقم) أو الإيميل الجامعي (@fayoum.edu.eg)";
-    }
-    // لو بدأ برقم -> لازم 14 رقم بالضبط
+    if (!identifier) return "برجاء إدخال الرقم القومي (14 رقم) أو الإيميل الجامعي (@fayoum.edu.eg)";
     if (/^[0-9]/.test(identifier)) {
-      if (!/^[0-9]{14}$/.test(identifier)) {
-        return "الرقم القومي يجب أن يتكون من 14 رقماً صحيحاً فقط!";
-      }
-      return null; // صحيح
+      if (!/^[0-9]{14}$/.test(identifier)) return "الرقم القومي يجب أن يتكون من 14 رقماً صحيحاً فقط!";
+      return null;
     }
-    // لو بدأ بحرف إنجليزي -> لازم ينتهي بـ @fayoum.edu.eg
     if (/^[a-zA-Z]/.test(identifier)) {
-      if (!identifier.toLowerCase().endsWith("@fayoum.edu.eg")) {
-        return "الإيميل الجامعي يجب أن ينتهي بـ @fayoum.edu.eg (اضغط على الاقتراح أسفل الخانة للإكمال)";
-      }
-      return null; // صحيح
+      if (!identifier.toLowerCase().endsWith("@fayoum.edu.eg")) return "الإيميل الجامعي يجب أن ينتهي بـ @fayoum.edu.eg (اضغط على الاقتراح أسفل الخانة للإكمال)";
+      return null;
     }
     return "يجب إدخال الرقم القومي (14 رقم) أو الإيميل الجامعي (@fayoum.edu.eg)";
   }
 
-  const programsByLevel = {
-    "Level 1": ["Biological Sciences", "Natural Sciences", "Geological Sciences"],
-    "Level 2": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Chemistry and Microbiology", "Botany and Chemistry", "Botany and Microbiology", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"],
-    "Level 3": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Botany and Chemistry", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"],
-    "Level 4": ["Chemistry", "Chemistry and Physics", "Chemistry and Biochemistry", "Botany and Chemistry", "Zoology and Chemistry", "Geology and Chemistry", "Mathematics", "Mathematics and Computer Science", "Mathematics and Physics", "Physics"]
-  };
-
-  const headContacts = {
-    "Level 1": "Control Head: ssa06@fayoum.edu.eg",
-    "Level 2": "Control Head: amh03@fayoum.edu.eg",
-    "Level 3": "Control Head: iei00@fayoum.edu.eg",
-    "Level 4": "Control Head: ysm01@fayoum.edu.eg"
-  };
-
-  function switchTab(tab) {
-    showMsg("");
-    if (tab === "login") {
-      document.getElementById("tabLogin").classList.add("active");
-      document.getElementById("tabRegister").classList.remove("active");
-      document.getElementById("loginForm").classList.remove("hidden");
-      document.getElementById("registerForm").classList.add("hidden");
-    } else {
-      document.getElementById("tabRegister").classList.add("active");
-      document.getElementById("tabLogin").classList.remove("active");
-      document.getElementById("registerForm").classList.remove("hidden");
-      document.getElementById("loginForm").classList.add("hidden");
-    }
-  }
-
   function updatePrograms() {
     const level = document.getElementById("level").value;
-    const programSelect = document.getElementById("program");
+    const progSelect = document.getElementById("program");
     const headInfo = document.getElementById("headInfo");
 
-    programSelect.innerHTML = "";
-    if (!level || !programsByLevel[level]) {
-      programSelect.innerHTML = '<option value="">-- Select Level First --</option>';
-      programSelect.disabled = true;
+    progSelect.innerHTML = '<option value="">-- Select Program --</option>';
+    if (level && PROGRAMS[level]) {
+      PROGRAMS[level].forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        progSelect.appendChild(opt);
+      });
+      progSelect.disabled = false;
+      headInfo.innerText = `رئيس الكنترول: ${CONTROL_HEADS[level]}`;
+      headInfo.classList.remove("hidden");
+    } else {
+      progSelect.innerHTML = '<option value="">-- Select Level First --</option>';
+      progSelect.disabled = true;
       headInfo.classList.add("hidden");
-      return;
     }
-
-    programSelect.innerHTML = '<option value="">-- Select Program --</option>';
-    programsByLevel[level].forEach(prog => {
-      const opt = document.createElement("option");
-      opt.value = prog;
-      opt.textContent = prog;
-      programSelect.appendChild(opt);
-    });
-    programSelect.disabled = false;
-
-    headInfo.innerText = headContacts[level] || "";
-    headInfo.classList.remove("hidden");
   }
 
-  function showMsg(text, isError = false) {
-    const el = document.getElementById("msg");
-    el.style.color = isError ? "#d93025" : "#188038";
-    el.innerText = text;
-  }
+  // ضبط العام الدراسي والفصل تلقائياً حسب الشهر وعمل ريست لباقي الحقول
+  function resetUploadForm() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
 
-  function renderUploadsHistory(uploads) {
-    const container = document.getElementById("uploadsList");
-    if (!uploads || uploads.length === 0) {
-      container.innerHTML = '<div class="empty-history">لا توجد ملفات مرفوعة سابقاً لهذا الحساب.</div>';
-      return;
+    let currentAcademicYear = "";
+    let currentSemester = "";
+
+    if (month === 11 || month === 12) {
+      currentAcademicYear = `${year}-${year + 1}`;
+      currentSemester = "First Semester";
+    } else if (month === 1 || month === 2) {
+      currentAcademicYear = `${year - 1}-${year}`;
+      currentSemester = "First Semester";
+    } else if (month >= 3 && month <= 7) {
+      currentAcademicYear = `${year - 1}-${year}`;
+      currentSemester = "Second Semester";
+    } else {
+      currentAcademicYear = `${year - 1}-${year}`;
+      currentSemester = "Summer Semester";
     }
 
-    let html = '<div class="table-wrap"><table><thead><tr>' +
-      '<th>التاريخ</th><th>المقرر</th><th>العام / الفصل</th><th>الفرقة / البرنامج</th><th>الملف</th>' +
-      '</tr></thead><tbody>';
+    const yearSelect = document.getElementById("academicYear");
+    yearSelect.value = [...yearSelect.options].some(opt => opt.value === currentAcademicYear)
+      ? currentAcademicYear
+      : "2026-2027";
 
-    uploads.forEach(u => {
-      html += `<tr>
-        <td dir="ltr">${u.date}</td>
-        <td>${u.courseName}</td>
-        <td dir="ltr">${u.academicYear}<br>${u.semester}</td>
-        <td dir="ltr">${u.level}<br>${u.program}</td>
-        <td><a class="view-link" href="${u.fileUrl}" target="_blank" rel="noopener">عرض الملف</a></td>
-      </tr>`;
+    document.getElementById("semester").value = currentSemester;
+    document.getElementById("level").value = "";
+    document.getElementById("program").innerHTML = '<option value="">-- Select Level First --</option>';
+    document.getElementById("program").disabled = true;
+    document.getElementById("headInfo").classList.add("hidden");
+    document.getElementById("courseName").value = "";
+    document.getElementById("fileInput").value = "";
+  }
+
+  async function apiCall(payload) {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
     });
-
-    html += '</tbody></table></div>';
-    container.innerHTML = html;
+    return await res.json();
   }
 
   async function handleRegister() {
+    const title = document.getElementById("regTitle").value;
     const fullName = document.getElementById("regName").value.trim();
-    const nationalId = document.getElementById("regNationalId").value.trim();
+    const nationalId = document.getElementById("regId").value.trim();
     const phone = document.getElementById("regPhone").value.trim();
     const email = document.getElementById("regEmail").value.trim();
-    const btn = document.getElementById("regBtn");
 
-    if (!fullName || !nationalId || !phone || !email) {
-      return showMsg("برجاء استكمال جميع البيانات", true);
+    if (!title || !fullName || !nationalId || !phone || !email) {
+      return showMsg("برجاء استكمال جميع البيانات بما فيها الدرجة العلمية!", true);
     }
-    if (!/^20\d{10}$/.test(phone)) {
-      return showMsg("رقم الهاتف يجب أن يبدأ بـ 20 متبوعاً بـ 10 أرقام (مثال: 201012345678)", true);
+    showMsg("جاري تسجيل الحساب...");
+    const result = await apiCall({ action: "register", title, fullName, nationalId, phone, email });
+    showMsg(result.message, result.status !== "success");
+    if (result.status === "success") {
+      setTimeout(() => switchTab("login"), 1200);
     }
-
-    btn.disabled = true;
-    showMsg("جاري إنشاء الحساب...");
-
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "register", fullName, nationalId, phone, email })
-      });
-      const result = await res.json();
-
-      if (result.status === "success") {
-        showMsg(result.message, false);
-        document.getElementById("loginIdentifier").value = email.split("@")[0];
-        suggestFayoumEmail();
-        setTimeout(() => switchTab("login"), 1500);
-      } else {
-        showMsg(result.message, true);
-      }
-    } catch (e) {
-      showMsg("حدث خطأ في الاتصال بالخادم", true);
-    }
-    btn.disabled = false;
   }
 
-  async function sendOtp() {
+  async function handleSendOtp() {
     const identifier = document.getElementById("loginIdentifier").value.trim();
-    const btn = document.getElementById("loginOtpBtn");
+    const err = validateLoginIdentifier(identifier);
+    if (err) return showMsg(err, true);
 
-    const checkError = validateLoginIdentifier(identifier);
-    if (checkError) {
-      return showMsg(checkError, true);
-    }
-
-    btn.disabled = true;
     showMsg("جاري إرسال كود الدخول...");
-
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "send_otp", identifier })
-      });
-      const result = await res.json();
-      showMsg(result.message, result.status !== "success");
-    } catch (e) {
-      showMsg("حدث خطأ أثناء إرسال الكود", true);
-    }
-    setTimeout(() => { btn.disabled = false; }, 15000);
+    const result = await apiCall({ action: "sendOtp", identifier });
+    showMsg(result.message, result.status !== "success");
   }
 
   async function handleLogin() {
     const identifier = document.getElementById("loginIdentifier").value.trim();
     const otp = document.getElementById("loginOtp").value.trim();
-    const btn = document.getElementById("loginBtn");
+    const err = validateLoginIdentifier(identifier);
+    if (err) return showMsg(err, true);
+    if (!otp) return showMsg("برجاء إدخال كود الدخول (OTP)!", true);
 
-    const checkError = validateLoginIdentifier(identifier);
-    if (checkError) {
-      return showMsg(checkError, true);
+    showMsg("جاري التحقق من الكود...");
+    const result = await apiCall({ action: "login", identifier, otp });
+    if (result.status !== "success") return showMsg(result.message, true);
+
+    currentDoctor = {
+      title: result.title || "",
+      name: result.name,
+      nationalId: result.nationalId,
+      phone: result.phone,
+      email: result.email
+    };
+
+    localStorage.setItem("lastUser", identifier);
+    document.getElementById("authSection").classList.add("hidden");
+    document.getElementById("uploadSection").classList.remove("hidden");
+    document.getElementById("welcomeText").innerText = `أهلاً بحضرتك ${currentDoctor.title}/ ${currentDoctor.name}`;
+    showMsg("");
+    resetUploadForm();
+    renderHistory(result.uploads || []);
+  }
+
+  function renderHistory(uploads) {
+    const container = document.getElementById("historyContainer");
+    const tbody = document.getElementById("historyBody");
+    tbody.innerHTML = "";
+    if (!uploads.length) {
+      container.classList.add("hidden");
+      return;
     }
-    if (!otp) {
-      return showMsg("برجاء إدخال كود الدخول (OTP)", true);
-    }
-
-    btn.disabled = true;
-    showMsg("جاري التحقق والدخول...");
-
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "login", identifier, otp })
-      });
-      const result = await res.json();
-
-      if (result.status === "success") {
-        localStorage.setItem("lastLoginId", identifier);
-        currentDoctor = {
-          name: result.name,
-          nationalId: result.nationalId,
-          phone: result.phone,
-          email: result.email
-        };
-        document.getElementById("authSection").classList.add("hidden");
-        document.getElementById("uploadSection").classList.remove("hidden");
-        document.getElementById("welcomeText").innerText = "أهلاً بحضرتك د. " + result.name;
-        renderUploadsHistory(result.uploads);
-        showMsg("");
-      } else {
-        showMsg(result.message, true);
-      }
-    } catch (e) {
-      showMsg("حدث خطأ في الاتصال بالخادم", true);
-    }
-    btn.disabled = false;
+    uploads.forEach(u => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td dir="ltr">${u.date}</td>
+        <td>${u.academicYear}<br>${u.semester}</td>
+        <td>${u.level}<br>${u.program}</td>
+        <td>${u.courseName}</td>
+        <td><a href="${u.fileUrl}" target="_blank">عرض</a></td>
+      `;
+      tbody.appendChild(tr);
+    });
+    container.classList.remove("hidden");
   }
 
   function handleUpload() {
@@ -479,75 +437,53 @@
     const level = document.getElementById("level").value;
     const program = document.getElementById("program").value;
     const courseName = document.getElementById("courseName").value.trim();
-    const fileInput = document.getElementById("fileInput");
-    const btn = document.getElementById("uploadBtn");
+    const file = document.getElementById("fileInput").files[0];
 
-    if (!academicYear || !semester || !level || !program || !courseName || !fileInput.files[0]) {
-      return showMsg("برجاء استكمال جميع البيانات واختيار الملف", true);
+    if (!academicYear || !semester || !level || !program || !courseName || !file) {
+      return showMsg("برجاء استكمال جميع البيانات واختيار الملف!", true);
     }
 
-    const file = fileInput.files[0];
-    btn.disabled = true;
-    showMsg("جاري رفع الملف وتوثيقه وإرسال الإشعار...");
-
+    showMsg("جاري رفع الملف وتأمينه...");
     const reader = new FileReader();
-    reader.onload = async function(e) {
-      const base64Data = e.target.result.split(",")[1];
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "upload",
-            name: currentDoctor.name,
-            nationalId: currentDoctor.nationalId,
-            phone: currentDoctor.phone,
-            email: currentDoctor.email,
-            academicYear,
-            semester,
-            level,
-            program,
-            courseName,
-            fileName: file.name,
-            mimeType: file.type,
-            fileBase64: base64Data
-          })
-        });
-        const result = await res.json();
-        if (result.status === "success") {
-          showMsg(result.message, false);
-          document.getElementById("courseName").value = "";
-          document.getElementById("fileInput").value = "";
-          renderUploadsHistory(result.uploads);
-        } else {
-          showMsg(result.message, true);
-        }
-      } catch (err) {
-        showMsg("حدث خطأ أثناء الرفع", true);
+    reader.onload = async function (e) {
+      const fileBase64 = e.target.result.split(",")[1];
+      const result = await apiCall({
+        action: "upload",
+        title: currentDoctor.title,
+        name: currentDoctor.name,
+        nationalId: currentDoctor.nationalId,
+        phone: currentDoctor.phone,
+        email: currentDoctor.email,
+        academicYear, semester, level, program, courseName,
+        fileName: file.name,
+        mimeType: file.type,
+        fileBase64
+      });
+      showMsg(result.message, result.status !== "success");
+      if (result.status === "success") {
+        resetUploadForm();
+        renderHistory(result.uploads || []);
       }
-      btn.disabled = false;
     };
     reader.readAsDataURL(file);
   }
 
   function logout() {
-    currentDoctor = {};
+    currentDoctor = null;
+    resetUploadForm();
+    document.getElementById("loginOtp").value = "";
     document.getElementById("uploadSection").classList.add("hidden");
     document.getElementById("authSection").classList.remove("hidden");
-    document.getElementById("loginOtp").value = "";
-    document.getElementById("uploadsList").innerHTML = "";
     showMsg("");
   }
 
-function updateLiveClock() {
-  const el = document.getElementById("liveClock");
-  if (!el) return;
-  const now = new Date();
-  const dateStr = now.toLocaleDateString("en-CA"); // YYYY-MM-DD
-  const timeStr = now.toLocaleTimeString("en-GB"); // HH:MM:SS
-  el.innerText = `📅 ${dateStr}  |  🕒 ${timeStr}`;
-}
-setInterval(updateLiveClock, 1000);
-updateLiveClock();
+  // استرجاع آخر معرّف دخول محفوظ
+  window.onload = function () {
+    const last = localStorage.getItem("lastUser");
+    if (last) {
+      document.getElementById("savedUsers").innerHTML = `<option value="${last}">`;
+    }
+  };
 </script>
 </body>
 </html>
